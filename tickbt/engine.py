@@ -5,7 +5,7 @@
 2. 条件成立 → 下一根 K 的第一笔 tick 按对手价成交（多=卖一，空=买一）；
 3. 持仓期间每笔 tick 检查：stop_loss / take_profit / trail 移动止损 / max_bars 时间止损；
 4. exit_long / exit_short 条件成立 → 下一笔 tick 按对手价平；
-5. flat_times 里列出的时刻（如 "11:28"）→ 立刻按对手价强平，并撤销待进场信号。
+5. flat_times 里列出的时刻（如 "14:55"）→ 立刻按对手价强平，并撤销待进场信号。
 
 一次只持一笔（不加仓、不反手）。
 """
@@ -174,7 +174,7 @@ def run_backtest(ticks: pd.DataFrame, config: dict | None = None, **overrides):
             j = int(order[q])
             tt = t_arr[j]
 
-            # 时段强平（如 11:28 / 14:58 / 22:58）
+            # 时段强平（flat_times）
             if flat_set and int(hm[j]) in flat_set:
                 if pos != 0:
                     ex = bid[j] if pos > 0 else ask[j]

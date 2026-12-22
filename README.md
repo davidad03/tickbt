@@ -34,8 +34,9 @@ Python >= 3.9。
 `price / last_price`、`a1 / ask1 / ask_price1`、`b1 / bid1 / bid_price1`、`vol`。
 `last <= 0` 的行会被丢掉。
 
-`data/sample_EB_2026-12-17.parquet` 是 1 天乙二醇 EB2702 的 500ms 快照样本
-（37886 笔，2026-12-16 21:00 ~ 2026-12-17 15:00，列：datetime,last,a1,b1,volume...）。
+`data/sample_tick.parquet` 是 2 天的合成 tick 样例（随机游走生成的模拟行情，不是真实数据；
+57600 笔，2026-01-05 09:00 ~ 2026-01-06 15:00，列：datetime,last,a1,b1,volume）。
+生成脚本：`python tools/gen_sample.py data/sample_tick.parquet`。
 
 ## 快速开始
 
@@ -44,16 +45,16 @@ Python >= 3.9。
 python -m tickbt indicators
 
 # 跑一个双均线示例
-python -m tickbt run --data data/sample_EB_2026-12-17.parquet --config examples/ma_cross.json
+python -m tickbt run --data data/sample_tick.parquet --config examples/ma_cross.json
 ```
 
 输出：
 
 ```
-笔数      : 9
-胜率      : 55.6%
-总点数    : +115.0
-净盈亏    : +557.00
+笔数      : 8
+胜率      : 12.5%
+总点数    : -1672.0
+净盈亏    : -1672.00
 ...
 逐笔: trades.csv
 ```
@@ -63,7 +64,7 @@ python -m tickbt run --data data/sample_EB_2026-12-17.parquet --config examples/
 ## 自动回测报告
 
 ```bash
-python -m tickbt report --data data/sample_EB_2026-12-17.parquet --config examples/ma_cross.json --out report.html --title "EB 均线突破（M5）"
+python -m tickbt report --data data/sample_tick.parquet --config examples/ma_cross.json --out report.html --title "双均线示例"
 ```
 
 生成一份单文件 HTML（图表是内联 SVG，不联网、不依赖绘图库），包含：
@@ -107,15 +108,12 @@ open   high   low   close   volume   minute(当天第几分钟)   hour   weekday
 ```json
 {
   "bar_minutes": 5,
-  "point_value": 5,
-  "fee": 2,
+  "point_value": 1,
+  "fee": 0,
   "entry_long": "close > ma(5) and ma(5) > ma(20)",
   "entry_short": "close < ma(5) and ma(5) < ma(20)",
   "exit_long": "close < ma(20)",
-  "exit_short": "close > ma(20)",
-  "stop_loss": 40,
-  "trail": 30,
-  "flat_times": ["11:28", "14:58", "22:58"]
+  "exit_short": "close > ma(20)"
 }
 ```
 
@@ -124,7 +122,7 @@ open   high   low   close   volume   minute(当天第几分钟)   hour   weekday
 | 字段 | 默认 | 说明 |
 |---|---|---|
 | `bar_minutes` | 5 | K 线周期（分钟） |
-| `point_value` | 1 | 一点多少钱（EB/PP=5，PG=20） |
+| `point_value` | 1 | 一点多少钱（按该品种的合约乘数 / 最小变动价位） |
 | `fee` | 0 | 每笔来回手续费（元） |
 | `entry_long` | — | 做多条件（不写=不做多） |
 | `entry_short` | — | 做空条件（不写=不做空） |
@@ -134,7 +132,7 @@ open   high   low   close   volume   minute(当天第几分钟)   hour   weekday
 | `trail` | 0 | 移动止损，点数（从持仓最高/最低回撤这么多就平） |
 | `trail_start` | 0 | 移动止损启动门槛：浮盈 ≥ 这么多点才开始 |
 | `max_bars` | 0 | 持仓超过 N 根 K 就平（时间止损，0=关） |
-| `flat_times` | [] | 到这些时刻（如 `"11:28"`）立刻强平，且撤掉待进信号 |
+| `flat_times` | [] | 到这些时刻（如 `"14:55"`）立刻强平，且撤掉待进信号 |
 | `start` / `end` | — | 只回测该时间段，如 `"2026-12-01"` |
 
 ## 回测口径
@@ -149,9 +147,10 @@ open   high   low   close   volume   minute(当天第几分钟)   hour   weekday
 ## 目录
 
 ```
-tickbt/            包（data.py bars.py indicators.py engine.py cli.py）
+tickbt/            包（data.py bars.py indicators.py engine.py cli.py report.py）
 examples/          3 个示例条件：ma_cross.json  kdj_macd.json  boll_rsi.json
-data/              1 天 tick 样本
+data/              2 天合成 tick 样例
+tools/             合成样例生成脚本 gen_sample.py
 tests/             smoke test:  python tests/test_smoke.py
 ```
 

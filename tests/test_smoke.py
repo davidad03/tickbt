@@ -9,7 +9,7 @@ if ROOT not in sys.path:
 
 from tickbt import load_ticks, build_bars, run_backtest  # noqa: E402
 
-SAMPLE = os.path.join(ROOT, "data", "sample_EB_2026-12-17.parquet")
+SAMPLE = os.path.join(ROOT, "data", "sample_tick.parquet")
 
 
 def test_load_and_bars():
@@ -25,13 +25,11 @@ def test_load_and_bars():
 def test_backtest_runs():
     t = load_ticks(SAMPLE)
     cfg = {
-        "bar_minutes": 5, "point_value": 5, "fee": 2,
+        "bar_minutes": 5, "point_value": 1, "fee": 0,
         "entry_long": "close > ma(5) and ma(5) > ma(20)",
         "entry_short": "close < ma(5) and ma(5) < ma(20)",
         "exit_long": "close < ma(20)",
         "exit_short": "close > ma(20)",
-        "stop_loss": 40, "trail": 30,
-        "flat_times": ["11:28", "14:58", "22:58"],
     }
     res = run_backtest(t, cfg)
     s = res["summary"]

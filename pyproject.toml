@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tickbt"
+version = "0.1.0"
+description = "tick-data backtest mini toolkit with configurable indicator expressions"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["pandas>=1.5", "numpy>=1.23"]
+
+[project.optional-dependencies]
+parquet = ["pyarrow>=10"]
+
+[project.scripts]
+tickbt = "tickbt.cli:main"
+
+[tool.setuptools]
+packages = ["tickbt"]

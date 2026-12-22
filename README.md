@@ -60,6 +60,23 @@ python -m tickbt run --data data/sample_EB_2026-12-17.parquet --config examples/
 
 `trades.csv` 每笔一行：`entry_time, exit_time, dir, entry_px, exit_px, points, pnl, reason, bars`。
 
+## 自动回测报告
+
+```bash
+python -m tickbt report --data data/sample_EB_2026-12-17.parquet --config examples/ma_cross.json --out report.html --title "EB 均线突破（M5）"
+```
+
+生成一份单文件 HTML（图表是内联 SVG，不联网、不依赖绘图库），包含：
+
+1. 方法与数据口径（条件、止损、手续费、成交口径）
+2. 关键绩效指标（净利、点数、笔数、胜率、最大回撤、盈利因子、夏普、卡玛、年化、最长连亏、正月…）+ 分月盈亏表
+3. 累计净值与回撤曲线 + 分年明细
+4. 月度收益热力图 + 最大回撤区间
+5. 每笔盈亏分布直方图 + 分方向 / 分出场原因统计
+6. 结论与风险提示
+
+配置里可以加 `"capital": 20000` 给个本金（用于最大回撤%口径）。
+
 ## 条件怎么写
 
 `entry_long` / `entry_short` / `exit_long` / `exit_short` 各写一个条件字符串，用

@@ -20,6 +20,7 @@
 from .data import load_ticks, normalize_ticks
 from .bars import build_bars
 from .engine import run_backtest
+from .report import build_report
 from .indicators import INDICATORS, compute_indicator
 
 __version__ = "0.1.0"
@@ -28,6 +29,7 @@ __all__ = [
     "normalize_ticks",
     "build_bars",
     "run_backtest",
+    "build_report",
     "INDICATORS",
     "compute_indicator",
     "__version__",

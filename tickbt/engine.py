@@ -291,8 +291,8 @@ def _summarize(tdf: pd.DataFrame) -> dict:
                     long_points=0.0, short_points=0.0)
     pnl = tdf["pnl"].astype(float)
     pts = tdf["points"].astype(float)
-    eq = pnl.cumsum()
-    dd = float((eq.cummax() - eq).max()) if len(eq) else 0.0
+    eq = np.concatenate([[0.0], pnl.cumsum().to_numpy()])
+    dd = float((np.maximum.accumulate(eq) - eq).max()) if len(eq) else 0.0
     d = tdf["dir"]
     return dict(
         n_trades=int(len(tdf)),

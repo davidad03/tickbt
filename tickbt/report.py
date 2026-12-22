@@ -4,8 +4,8 @@
 
     from tickbt import load_ticks
     from tickbt.report import build_report
-    build_report(load_ticks("data/sample_EB_2026-12-17.parquet"),
-                 {"bar_minutes": 5, ...}, out="report.html", title="EB 均线突破（M5）")
+    build_report(load_ticks("data/sample_tick.parquet"),
+                 {"bar_minutes": 5, ...}, out="report.html", title="双均线示例")
 """
 from __future__ import annotations
 

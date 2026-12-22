@@ -34,13 +34,19 @@ def main(argv=None):
     r.add_argument("--config", required=True, help="策略条件 JSON")
     r.add_argument("--out", default="trades.csv", help="逐笔输出 CSV（默认 trades.csv）")
 
+    rp = sub.add_parser("report", help="跑回测并生成 HTML 报告")
+    rp.add_argument("--data", required=True, help="tick 数据（parquet/csv）")
+    rp.add_argument("--config", required=True, help="策略条件 JSON")
+    rp.add_argument("--out", default="report.html", help="输出 HTML 报告文件")
+    rp.add_argument("--title", default="策略回测报告", help="报告标题")
+
     sub.add_parser("indicators", help="列出支持的全部指标")
 
     a = ap.parse_args(argv)
     if a.cmd == "indicators":
         print(describe())
         return 0
-    if a.cmd != "run":
+    if a.cmd not in ("run", "report"):
         ap.print_help()
         return 0
 
@@ -48,6 +54,13 @@ def main(argv=None):
         cfg = json.load(fh)
 
     ticks = load_ticks(a.data)
+
+    if a.cmd == "report":
+        from .report import build_report
+        p = build_report(ticks, cfg, out=a.out, title=a.title)
+        print("报告已生成: %s (%d 行)" % (p, sum(1 for _ in open(p, "r", encoding="utf-8"))))
+        return 0
+
     res = run_backtest(ticks, cfg)
     tdf = res["trades"]
     tdf.to_csv(a.out, index=False, encoding="utf-8-sig")

@@ -1,12 +1,9 @@
 {
   "bar_minutes": 5,
-  "point_value": 5,
-  "fee": 2,
-  "entry_long": "kdj_j(9,2,2) > 80 and close > ma(10)",
-  "entry_short": "kdj_j(9,2,2) < 20 and close < ma(10)",
-  "exit_long": "kdj_j(9,2,2) < 20 or close < ma(10)",
-  "exit_short": "kdj_j(9,2,2) > 80 or close > ma(10)",
-  "stop_loss": 35,
-  "take_profit": 60,
-  "flat_times": ["11:28", "14:58", "22:58"]
+  "point_value": 1,
+  "fee": 0,
+  "entry_long": "kdj_j(9,2,2) < 20 and macd_hist(12,26,9) > 0",
+  "entry_short": "kdj_j(9,2,2) > 80 and macd_hist(12,26,9) < 0",
+  "exit_long": "kdj_j(9,2,2) > 80",
+  "exit_short": "kdj_j(9,2,2) < 20"
 }
